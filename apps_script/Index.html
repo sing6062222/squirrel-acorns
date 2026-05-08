@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<title>松鼠橡實任務</title>
+<style>
+:root {
+  --bg: #FFF7E8;
+  --bg-soft: #FBEACB;
+  --primary: #C0682B;
+  --primary-soft: #E89761;
+  --accent: #F4A261;
+  --success: #87B37A;
+  --danger: #D9534F;
+  --card: #FFFFFF;
+  --text: #4A3728;
+  --text-soft: #8B6F4E;
+  --border: #E8D4B5;
+  --shadow: 0 4px 12px rgba(192, 104, 43, 0.12);
+  --shadow-lg: 0 8px 24px rgba(192, 104, 43, 0.18);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Microsoft JhengHei UI', 'PingFang TC', 'Noto Sans TC', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 24px;
+  -webkit-tap-highlight-color: transparent;
+}
+.hidden { display: none !important; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-soft));
+  color: #FFF8EE;
+  box-shadow: var(--shadow);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-emoji { font-size: 28px; }
+.brand-name { font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.acorn-counter {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(255, 248, 238, 0.25);
+  padding: 8px 14px; border-radius: 999px;
+  font-weight: 700; font-size: 18px;
+}
+.acorn-emoji { font-size: 22px; }
+.acorn-num { min-width: 24px; text-align: center; }
+
+.tabs {
+  display: flex; gap: 4px; padding: 10px 8px;
+  overflow-x: auto; background: var(--bg);
+  position: sticky; top: 60px; z-index: 40;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: 1 1 auto; min-width: 72px;
+  padding: 10px 8px;
+  border: 2px solid transparent;
+  background: var(--card);
+  color: var(--text-soft);
+  border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.tab-btn:hover { background: var(--bg-soft); }
+.tab-btn.active {
+  background: var(--primary); color: #FFF8EE;
+  border-color: var(--primary); box-shadow: var(--shadow);
+}
+
+.container { max-width: 720px; margin: 0 auto; padding: 12px 16px; }
+.tab-panel { display: none; animation: fadeIn 0.25s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.panel-head { margin: 8px 0 16px; }
+.panel-head h2 { font-size: 22px; color: var(--primary); }
+.panel-sub { color: var(--text-soft); font-size: 14px; margin-top: 4px; }
+.section-title { font-size: 16px; color: var(--primary); margin: 18px 0 10px; }
+
+.card-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 540px) { .card-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 16px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 10px;
+  border: 2px solid transparent; transition: border-color 0.2s;
+}
+.card.done {
+  background: #F0F8EC; border-color: var(--success); opacity: 0.85;
+}
+.card-title {
+  font-size: 17px; font-weight: 700; color: var(--text);
+  display: flex; align-items: center; gap: 8px;
+}
+.card-meta { font-size: 14px; color: var(--text-soft); }
+.card-actions { display: flex; gap: 8px; margin-top: auto; }
+.reward-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--bg-soft); color: var(--primary);
+  padding: 4px 10px; border-radius: 999px;
+  font-size: 13px; font-weight: 600;
+}
+
+.btn {
+  padding: 10px 16px; border: none; border-radius: var(--radius-sm);
+  background: var(--bg-soft); color: var(--text);
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.2s, background 0.2s;
+  font-family: inherit;
+}
+.btn:hover:not(:disabled) { box-shadow: var(--shadow); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.primary { background: var(--primary); color: #FFF8EE; }
+.btn.primary:hover:not(:disabled) { background: #A85822; }
+.btn.success { background: var(--success); color: #FFF; }
+.btn.danger { background: var(--danger); color: #FFF; }
+.btn.small { padding: 6px 12px; font-size: 13px; }
+.btn.full { width: 100%; }
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-soft); }
+.empty-emoji { font-size: 56px; margin-bottom: 12px; }
+.empty-state p { margin: 4px 0; }
+.hint { font-size: 13px; color: var(--text-soft); }
+
+.bingo-instruction { text-align: center; font-size: 15px; color: var(--text-soft); margin-bottom: 16px; }
+.bingo-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  max-width: 360px; margin: 0 auto;
+}
+.bingo-cell {
+  aspect-ratio: 1;
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; font-weight: 700; color: var(--primary);
+  cursor: pointer; user-select: none;
+  transition: transform 0.2s, background 0.3s;
+}
+.bingo-cell:hover:not(.revealed):not(.disabled) {
+  background: var(--bg-soft); transform: scale(1.03);
+}
+.bingo-cell.revealed {
+  background: linear-gradient(135deg, var(--accent), var(--primary-soft));
+  color: #FFF8EE; cursor: default;
+  animation: pop 0.4s ease;
+}
+.bingo-cell.disabled { cursor: default; opacity: 0.6; }
+@keyframes pop {
+  0%   { transform: scale(0.6) rotate(-10deg); }
+  60%  { transform: scale(1.15) rotate(5deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.bingo-result {
+  text-align: center; margin-top: 20px; padding: 16px;
+  background: var(--bg-soft); border-radius: var(--radius);
+  font-size: 18px; font-weight: 700; color: var(--primary);
+}
+
+.stats-summary {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 10px; margin-bottom: 16px;
+}
+.stat-card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 14px 8px; text-align: center; box-shadow: var(--shadow);
+}
+.stat-num { font-size: 24px; font-weight: 700; color: var(--primary); }
+.stat-label { font-size: 12px; color: var(--text-soft); margin-top: 4px; }
+
+.bar-chart {
+  background: var(--card); border-radius: var(--radius);
+  padding: 16px; box-shadow: var(--shadow);
+  display: flex; align-items: flex-end; gap: 6px; height: 160px;
+}
+.bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.bar-fill {
+  width: 100%;
+  background: linear-gradient(180deg, var(--accent), var(--primary));
+  border-radius: 6px 6px 0 0;
+  min-height: 2px;
+  display: flex; justify-content: center; align-items: flex-start;
+  padding-top: 4px;
+  color: #FFF8EE; font-size: 11px; font-weight: 700;
+  transition: height 0.5s ease;
+}
+.bar-label { font-size: 11px; color: var(--text-soft); }
+
+.parent-gate {
+  background: var(--card); border-radius: var(--radius);
+  padding: 32px 20px; text-align: center;
+  box-shadow: var(--shadow); max-width: 400px; margin: 20px auto;
+}
+.parent-gate input {
+  display: block; width: 100%;
+  padding: 12px; margin: 16px 0;
+  border: 2px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 16px; font-family: inherit;
+}
+.parent-gate input:focus { outline: none; border-color: var(--primary); }
+.parent-section {
+  background: var(--card); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+}
+.parent-section h3 { color: var(--primary); margin-bottom: 12px; font-size: 17px; }
+.parent-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  gap: 8px; flex-wrap: wrap;
+}
+.parent-row:last-child { border-bottom: none; }
+.parent-row-text { flex: 1; min-width: 140px; }
+.parent-row-name { font-weight: 600; }
+.parent-row-meta { font-size: 13px; color: var(--text-soft); }
+
+.inline-form { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.inline-form input {
+  flex: 1; min-width: 100px;
+  padding: 8px 10px;
+  border: 2px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 14px; font-family: inherit;
+}
+.inline-form input[type="number"] { flex: 0 0 80px; }
+.inline-form input:focus { outline: none; border-color: var(--primary); }
+
+.action-row { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--text); color: #FFF8EE;
+  padding: 12px 20px; border-radius: 999px;
+  font-weight: 600; z-index: 100;
+  box-shadow: var(--shadow-lg);
+  animation: toastIn 0.3s ease;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 20px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.loading-overlay {
+  position: fixed; inset: 0;
+  background: rgba(255, 247, 232, 0.7);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 200; backdrop-filter: blur(2px);
+}
+.spinner {
+  width: 48px; height: 48px;
+  border: 5px solid var(--bg-soft);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.boot-overlay {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 300; gap: 16px;
+}
+.boot-emoji { font-size: 64px; animation: bob 1.2s ease-in-out infinite; }
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.boot-text { color: var(--text-soft); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div id="bootOverlay" class="boot-overlay">
+  <div class="boot-emoji">🐿️</div>
+  <div class="boot-text">準備中…</div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-emoji">🐿️</span>
+    <span class="brand-name">松鼠橡實</span>
+  </div>
+  <div class="acorn-counter">
+    <span class="acorn-emoji">🌰</span>
+    <span class="acorn-num" id="acornNum">0</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="tasks">📋 任務</button>
+  <button class="tab-btn" data-tab="bingo">🎯 賓果</button>
+  <button class="tab-btn" data-tab="shop">🎁 商店</button>
+  <button class="tab-btn" data-tab="stats">📊 統計</button>
+  <button class="tab-btn" data-tab="parent">🔒 家長</button>
+</nav>
+
+<main class="container">
+
+  <section class="tab-panel active" id="tab-tasks">
+    <div class="panel-head">
+      <h2>今天的任務</h2>
+      <p class="panel-sub" id="todayLabel"></p>
+    </div>
+    <div id="taskList" class="card-grid"></div>
+    <div id="taskEmpty" class="empty-state hidden">
+      <div class="empty-emoji">🐿️</div>
+      <p>今天還沒有任務喔！</p>
+      <p class="hint">請家長到「🔒 家長」頁新增任務</p>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="tab-bingo">
+    <div class="panel-head">
+      <h2>賓果加碼</h2>
+      <p class="panel-sub">完成所有任務後可以玩一次！</p>
+    </div>
+    <div id="bingoLocked" class="empty-state">
+      <div class="empty-emoji">🔐</div>
+      <p>還沒解鎖</p>
+      <p class="hint" id="bingoHint">完成今天所有任務就能玩一次</p>
+    </div>
+    <div id="bingoArea" class="hidden">
+      <p class="bingo-instruction" id="bingoInstruction">挑一格翻開，看看會獲得幾顆橡實！</p>
+      <div class="bingo-grid" id="bingoGrid"></div>
+      <div id="bingoResult" class="bingo-result hidden"></div>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="tab-shop">
+    <div class="panel-head">
+      <h2>獎勵商店</h2>
+      <p class="panel-sub">用累積的橡實換獎勵</p>
+    </div>
+    <div id="shopList" class="card-grid"></div>
+    <div id="shopEmpty" class="empty-state hidden">
+      <div class="empty-emoji">📦</div>
+      <p>商店還是空的</p>
+      <p class="hint">請家長到「🔒 家長」頁新增獎勵</p>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="tab-stats">
+    <div class="panel-head"><h2>我的紀錄</h2></div>
+    <div class="stats-summary">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">總共獲得🌰</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statTasks">0</div>
+        <div class="stat-label">完成任務次數</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statMonth">0</div>
+        <div class="stat-label">本月獲得🌰</div>
+      </div>
+    </div>
+    <h3 class="section-title">最近 7 天</h3>
+    <div class="bar-chart" id="weekChart"></div>
+    <h3 class="section-title">最近 4 週</h3>
+    <div class="bar-chart" id="monthChart"></div>
+  </section>
+
+  <section class="tab-panel" id="tab-parent">
+    <div class="panel-head"><h2>家長設定</h2></div>
+
+    <div id="parentLogin">
+      <div class="parent-gate">
+        <div class="empty-emoji">🔒</div>
+        <p id="parentGateLabel">請輸入家長密碼</p>
+        <input type="password" id="parentPwInput" placeholder="輸入密碼" autocomplete="off">
+        <button class="btn primary" id="parentPwBtn">進入</button>
+        <p class="hint" id="parentSetupHint"></p>
+      </div>
+    </div>
+
+    <div id="parentArea" class="hidden">
+      <div class="parent-section">
+        <h3>📋 任務管理</h3>
+        <div id="parentTaskList"></div>
+        <form id="addTaskForm" class="inline-form">
+          <input type="text" id="newTaskName" placeholder="任務名稱（例：寫功課）" required>
+          <input type="number" id="newTaskReward" placeholder="🌰" min="1" max="20" value="2" required>
+          <button class="btn primary" type="submit">新增</button>
+        </form>
+      </div>
+
+      <div class="parent-section">
+        <h3>🎁 獎勵管理</h3>
+        <div id="parentRewardList"></div>
+        <form id="addRewardForm" class="inline-form">
+          <input type="text" id="newRewardName" placeholder="獎勵名稱（例：吃冰淇淋）" required>
+          <input type="number" id="newRewardCost" placeholder="🌰" min="1" value="20" required>
+          <input type="number" id="newRewardStock" placeholder="次數" min="1" value="1" required>
+          <button class="btn primary" type="submit">新增</button>
+        </form>
+      </div>
+
+      <div class="parent-section">
+        <h3>⚙️ 其他</h3>
+        <div class="action-row">
+          <label>手動調整橡實：</label>
+          <input type="number" id="manualAcorn" value="0" style="width:80px">
+          <button class="btn" id="manualAcornBtn">套用</button>
+        </div>
+        <div class="action-row">
+          <button class="btn" id="changePwBtn">變更密碼</button>
+          <button class="btn danger" id="resetAllBtn">⚠️ 清除全部資料</button>
+          <button class="btn" id="logoutParentBtn">🔒 鎖回家長頁</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast hidden"></div>
+<div id="loadingOverlay" class="loading-overlay hidden"><div class="spinner"></div></div>
+
+<script>
+// ===== State =====
+let state = null;
+let history = [];
+let parentPw = null;
+let inFlight = 0;
+
+// ===== Server bridge =====
+function call(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  showLoading();
+  return new Promise((resolve, reject) => {
+    const runner = google.script.run
+      .withSuccessHandler(r => { hideLoading(); resolve(r); })
+      .withFailureHandler(e => { hideLoading(); reject(e); });
+    runner[fn].apply(runner, args);
+  });
+}
+function showLoading() {
+  inFlight++;
+  document.getElementById('loadingOverlay').classList.remove('hidden');
+}
+function hideLoading() {
+  inFlight = Math.max(0, inFlight - 1);
+  if (inFlight === 0) document.getElementById('loadingOverlay').classList.add('hidden');
+}
+
+// ===== Utils =====
+const $  = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+
+function toast(msg, ms) {
+  ms = ms || 1800;
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.add('hidden'), ms);
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function isTaskDoneToday(t) { return t.lastDoneDate === state.today; }
+function allTasksDoneToday() {
+  return state.tasks.length > 0 && state.tasks.every(isTaskDoneToday);
+}
+
+function renderAcorns() { $('#acornNum').textContent = state.acorns; }
+
+function setTodayLabel() {
+  const d = new Date();
+  const week = ['日','一','二','三','四','五','六'];
+  $('#todayLabel').textContent =
+    (d.getMonth()+1) + ' 月 ' + d.getDate() + ' 日（星期' + week[d.getDay()] + '）';
+}
+
+// ===== Tabs =====
+$$('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    $$('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    $$('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+    if (tab === 'tasks')  renderTasks();
+    if (tab === 'bingo')  renderBingo();
+    if (tab === 'shop')   renderShop();
+    if (tab === 'stats')  loadAndRenderStats();
+    if (tab === 'parent') renderParentGate();
+  });
+});
+
+// ===== Tasks =====
+function renderTasks() {
+  setTodayLabel();
+  const list = $('#taskList');
+  const empty = $('#taskEmpty');
+  list.innerHTML = '';
+  if (state.tasks.length === 0) {
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  state.tasks.forEach(t => {
+    const done = isTaskDoneToday(t);
+    const card = document.createElement('div');
+    card.className = 'card' + (done ? ' done' : '');
+    card.innerHTML =
+      '<div class="card-title">' + (done ? '✅' : '📌') + ' ' + escapeHtml(t.name) + '</div>' +
+      '<div class="card-meta"><span class="reward-pill">🌰 +' + t.reward + '</span></div>' +
+      '<div class="card-actions">' +
+        (done
+          ? '<button class="btn full" disabled>今天完成囉 🎉</button>'
+          : '<button class="btn primary full" data-id="' + t.id + '">完成 ✓</button>') +
+      '</div>';
+    list.appendChild(card);
+  });
+  list.querySelectorAll('button[data-id]').forEach(btn => {
+    btn.addEventListener('click', () => onCompleteTask(btn.dataset.id));
+  });
+}
+
+async function onCompleteTask(id) {
+  const r = await call('completeTask', id);
+  if (!r.ok) { toast(r.msg || '失敗'); return; }
+  toast('太棒了！+' + r.reward + ' 🌰');
+  await refreshState();
+  renderTasks();
+  renderAcorns();
+  if (allTasksDoneToday()) {
+    setTimeout(() => toast('全部完成！🎯 賓果解鎖了', 2200), 1900);
+  }
+}
+
+// ===== Bingo =====
+async function renderBingo() {
+  const locked  = $('#bingoLocked');
+  const area    = $('#bingoArea');
+  const grid    = $('#bingoGrid');
+  const result  = $('#bingoResult');
+  const hint    = $('#bingoHint');
+  const instr   = $('#bingoInstruction');
+
+  if (!allTasksDoneToday()) {
+    locked.classList.remove('hidden');
+    area.classList.add('hidden');
+    const remaining = state.tasks.filter(t => !isTaskDoneToday(t)).length;
+    hint.textContent = state.tasks.length === 0
+      ? '今天還沒有任務，請家長先設定任務'
+      : '還剩 ' + remaining + ' 個任務沒完成';
+    return;
+  }
+
+  locked.classList.add('hidden');
+  area.classList.remove('hidden');
+
+  const playedToday = state.bingo.lastPlayed === state.today;
+
+  let board = state.bingo.board;
+  if (!playedToday) {
+    board = await call('refreshBingoBoard');
+    state.bingo.board = board;
+  }
+
+  grid.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'bingo-cell';
+    if (playedToday) {
+      cell.classList.add('disabled');
+      if (state.bingo.revealed === i) {
+        cell.classList.add('revealed');
+        cell.textContent = '+' + board[i];
+      } else {
+        cell.textContent = '?';
+      }
+    } else {
+      cell.textContent = '?';
+      cell.addEventListener('click', () => onPlayBingo(i));
+    }
+    grid.appendChild(cell);
+  }
+
+  if (playedToday) {
+    instr.textContent = '今天已經玩過囉，明天再來！';
+    const got = board[state.bingo.revealed];
+    result.classList.remove('hidden');
+    result.textContent = '🎉 你獲得了 ' + got + ' 顆橡實';
+  } else {
+    instr.textContent = '挑一格翻開，看看會獲得幾顆橡實！';
+    result.classList.add('hidden');
+  }
+}
+
+async function onPlayBingo(idx) {
+  const r = await call('playBingo', idx);
+  if (!r.ok) { toast(r.msg || '失敗'); return; }
+  toast('🎉 賓果獲得 +' + r.value + ' 🌰', 2200);
+  await refreshState();
+  renderAcorns();
+  renderBingo();
+}
+
+// ===== Shop =====
+function renderShop() {
+  const list = $('#shopList');
+  const empty = $('#shopEmpty');
+  list.innerHTML = '';
+  if (state.rewards.length === 0) {
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  state.rewards.forEach(r => {
+    const canAfford = state.acorns >= r.cost;
+    const inStock   = r.stock > 0;
+    const card = document.createElement('div');
+    card.className = 'card';
+    const btnLabel = !inStock ? '已換完'
+                   : !canAfford ? ('還差 ' + (r.cost - state.acorns) + ' 🌰')
+                   : '兌換';
+    card.innerHTML =
+      '<div class="card-title">🎁 ' + escapeHtml(r.name) + '</div>' +
+      '<div class="card-meta">' +
+        '<span class="reward-pill">🌰 ' + r.cost + '</span>' +
+        '<span style="margin-left:8px">剩 ' + r.stock + ' 次</span>' +
+      '</div>' +
+      '<div class="card-actions">' +
+        '<button class="btn primary full" data-id="' + r.id + '"' +
+        (!canAfford || !inStock ? ' disabled' : '') + '>' + btnLabel + '</button>' +
+      '</div>';
+    list.appendChild(card);
+  });
+  list.querySelectorAll('button[data-id]').forEach(btn => {
+    btn.addEventListener('click', () => onRedeem(btn.dataset.id));
+  });
+}
+
+async function onRedeem(id) {
+  const r = state.rewards.find(x => x.id === id);
+  if (!r) return;
+  if (!confirm('要花 ' + r.cost + ' 顆橡實兌換「' + r.name + '」嗎？')) return;
+  const res = await call('redeemReward', id);
+  if (!res.ok) { toast(res.msg || '失敗'); return; }
+  toast('兌換成功！🎉');
+  await refreshState();
+  renderAcorns();
+  renderShop();
+}
+
+// ===== Stats =====
+async function loadAndRenderStats() {
+  history = await call('getStats');
+  renderStats();
+}
+function renderStats() {
+  const totalEarned = history.filter(h => h.amount > 0).reduce((s,h) => s + h.amount, 0);
+  const totalTasks = history.filter(h => String(h.source).indexOf('task:') === 0).length;
+  const now = new Date();
+  const monthKey = now.getFullYear() + '-' +
+                   String(now.getMonth()+1).padStart(2,'0');
+  const monthEarned = history
+    .filter(h => h.amount > 0 && String(h.date).indexOf(monthKey) === 0)
+    .reduce((s,h) => s + h.amount, 0);
+
+  $('#statTotal').textContent = totalEarned;
+  $('#statTasks').textContent = totalTasks;
+  $('#statMonth').textContent = monthEarned;
+
+  renderBarChart('#weekChart', last7DaysData());
+  renderBarChart('#monthChart', last4WeeksData());
+}
+function ymd(d) {
+  return d.getFullYear() + '-' +
+         String(d.getMonth()+1).padStart(2,'0') + '-' +
+         String(d.getDate()).padStart(2,'0');
+}
+function last7DaysData() {
+  const days = [];
+  const now = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    const key = ymd(d);
+    const total = history
+      .filter(h => h.amount > 0 && h.date === key)
+      .reduce((s,h) => s + h.amount, 0);
+    days.push({ label: (d.getMonth()+1) + '/' + d.getDate(), value: total });
+  }
+  return days;
+}
+function last4WeeksData() {
+  const weeks = [];
+  const now = new Date();
+  for (let i = 3; i >= 0; i--) {
+    const start = new Date(now); start.setDate(now.getDate() - i*7 - 6);
+    const end   = new Date(now); end.setDate(now.getDate() - i*7);
+    const total = history
+      .filter(h => {
+        if (h.amount <= 0) return false;
+        const d = new Date(h.date + 'T00:00:00');
+        return d >= new Date(start.toDateString()) && d <= new Date(end.toDateString());
+      })
+      .reduce((s,h) => s + h.amount, 0);
+    weeks.push({ label: (start.getMonth()+1) + '/' + start.getDate(), value: total });
+  }
+  return weeks;
+}
+function renderBarChart(sel, data) {
+  const el = $(sel);
+  el.innerHTML = '';
+  const max = Math.max(1, ...data.map(d => d.value));
+  data.forEach(d => {
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    const pct = (d.value / max) * 100;
+    bar.innerHTML =
+      '<div class="bar-fill" style="height:' + pct + '%">' + (d.value > 0 ? d.value : '') + '</div>' +
+      '<div class="bar-label">' + d.label + '</div>';
+    el.appendChild(bar);
+  });
+}
+
+// ===== Parent =====
+function renderParentGate() {
+  if (parentPw) {
+    $('#parentLogin').classList.add('hidden');
+    $('#parentArea').classList.remove('hidden');
+    renderParentEdit();
+    return;
+  }
+  $('#parentLogin').classList.remove('hidden');
+  $('#parentArea').classList.add('hidden');
+  $('#parentPwInput').value = '';
+
+  if (!state.hasPassword) {
+    $('#parentGateLabel').textContent = '第一次使用，請設定家長密碼';
+    $('#parentSetupHint').textContent = '密碼用來保護任務與獎勵設定';
+    $('#parentPwBtn').textContent = '設定密碼';
+  } else {
+    $('#parentGateLabel').textContent = '請輸入家長密碼';
+    $('#parentSetupHint').textContent = '';
+    $('#parentPwBtn').textContent = '進入';
+  }
+}
+
+$('#parentPwBtn').addEventListener('click', async () => {
+  const v = $('#parentPwInput').value.trim();
+  if (!v) return toast('請輸入密碼');
+  const r = await call('setupOrLoginParent', v);
+  if (!r.ok) { toast(r.msg || '失敗'); return; }
+  parentPw = v;
+  if (r.firstSetup) toast('密碼已設定');
+  await refreshState();
+  renderParentGate();
+});
+$('#parentPwInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') $('#parentPwBtn').click();
+});
+
+function renderParentEdit() {
+  const tBox = $('#parentTaskList');
+  tBox.innerHTML = '';
+  if (state.tasks.length === 0) {
+    tBox.innerHTML = '<p class="hint">還沒有任務</p>';
+  } else {
+    state.tasks.forEach(t => {
+      const row = document.createElement('div');
+      row.className = 'parent-row';
+      row.innerHTML =
+        '<div class="parent-row-text">' +
+          '<div class="parent-row-name">' + escapeHtml(t.name) + '</div>' +
+          '<div class="parent-row-meta">獎勵 🌰 ' + t.reward + '</div>' +
+        '</div>' +
+        '<div>' +
+          '<button class="btn small" data-act="edit" data-id="' + t.id + '">編輯</button> ' +
+          '<button class="btn small danger" data-act="del" data-id="' + t.id + '">刪除</button>' +
+        '</div>';
+      tBox.appendChild(row);
+    });
+    tBox.querySelectorAll('button[data-id]').forEach(btn => {
+      btn.addEventListener('click', () => onParentTaskAction(btn.dataset.act, btn.dataset.id));
+    });
+  }
+
+  const rBox = $('#parentRewardList');
+  rBox.innerHTML = '';
+  if (state.rewards.length === 0) {
+    rBox.innerHTML = '<p class="hint">還沒有獎勵</p>';
+  } else {
+    state.rewards.forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'parent-row';
+      row.innerHTML =
+        '<div class="parent-row-text">' +
+          '<div class="parent-row-name">' + escapeHtml(r.name) + '</div>' +
+          '<div class="parent-row-meta">🌰 ' + r.cost + '　剩 ' + r.stock + ' 次</div>' +
+        '</div>' +
+        '<div>' +
+          '<button class="btn small" data-act="edit" data-id="' + r.id + '">編輯</button> ' +
+          '<button class="btn small danger" data-act="del" data-id="' + r.id + '">刪除</button>' +
+        '</div>';
+      rBox.appendChild(row);
+    });
+    rBox.querySelectorAll('button[data-id]').forEach(btn => {
+      btn.addEventListener('click', () => onParentRewardAction(btn.dataset.act, btn.dataset.id));
+    });
+  }
+}
+
+async function onParentTaskAction(act, id) {
+  if (act === 'del') {
+    if (!confirm('確定刪除這個任務？')) return;
+    const r = await call('deleteTask', parentPw, id);
+    if (!r.ok) return toast(r.msg || '失敗');
+    await refreshState(); renderParentEdit();
+  } else {
+    const t = state.tasks.find(x => x.id === id);
+    const newName = prompt('新任務名稱', t.name);
+    if (newName === null) return;
+    const newReward = parseInt(prompt('新獎勵橡實數', t.reward), 10);
+    if (isNaN(newReward) || newReward < 1) return;
+    const r = await call('editTask', parentPw, id, newName.trim() || t.name, newReward);
+    if (!r.ok) return toast(r.msg || '失敗');
+    await refreshState(); renderParentEdit();
+  }
+}
+
+async function onParentRewardAction(act, id) {
+  if (act === 'del') {
+    if (!confirm('確定刪除這個獎勵？')) return;
+    const r = await call('deleteReward', parentPw, id);
+    if (!r.ok) return toast(r.msg || '失敗');
+    await refreshState(); renderParentEdit();
+  } else {
+    const it = state.rewards.find(x => x.id === id);
+    const newName = prompt('新獎勵名稱', it.name);
+    if (newName === null) return;
+    const newCost = parseInt(prompt('需要橡實數', it.cost), 10);
+    if (isNaN(newCost) || newCost < 1) return;
+    const newStock = parseInt(prompt('剩餘次數', it.stock), 10);
+    if (isNaN(newStock) || newStock < 0) return;
+    const r = await call('editReward', parentPw, id, newName.trim() || it.name, newCost, newStock);
+    if (!r.ok) return toast(r.msg || '失敗');
+    await refreshState(); renderParentEdit();
+  }
+}
+
+$('#addTaskForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('#newTaskName').value.trim();
+  const reward = parseInt($('#newTaskReward').value, 10);
+  if (!name || isNaN(reward) || reward < 1) return;
+  const r = await call('addTask', parentPw, name, reward);
+  if (!r.ok) return toast(r.msg || '失敗');
+  $('#newTaskName').value = '';
+  $('#newTaskReward').value = 2;
+  await refreshState();
+  renderParentEdit();
+  toast('任務已新增');
+});
+
+$('#addRewardForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('#newRewardName').value.trim();
+  const cost = parseInt($('#newRewardCost').value, 10);
+  const stock = parseInt($('#newRewardStock').value, 10);
+  if (!name || isNaN(cost) || cost < 1 || isNaN(stock) || stock < 1) return;
+  const r = await call('addReward', parentPw, name, cost, stock);
+  if (!r.ok) return toast(r.msg || '失敗');
+  $('#newRewardName').value = '';
+  $('#newRewardCost').value = 20;
+  $('#newRewardStock').value = 1;
+  await refreshState();
+  renderParentEdit();
+  toast('獎勵已新增');
+});
+
+$('#manualAcornBtn').addEventListener('click', async () => {
+  const n = parseInt($('#manualAcorn').value, 10);
+  if (isNaN(n) || n === 0) return;
+  const r = await call('adjustAcorns', parentPw, n);
+  if (!r.ok) return toast(r.msg || '失敗');
+  $('#manualAcorn').value = 0;
+  await refreshState();
+  renderAcorns();
+  toast(n > 0 ? ('加了 ' + n + ' 顆 🌰') : ('扣了 ' + (-n) + ' 顆 🌰'));
+});
+
+$('#changePwBtn').addEventListener('click', async () => {
+  const cur = prompt('輸入目前密碼');
+  if (cur === null) return;
+  const np = prompt('輸入新密碼');
+  if (!np) return;
+  const r = await call('changePassword', cur, np.trim());
+  if (!r.ok) return toast(r.msg || '失敗');
+  parentPw = np.trim();
+  toast('密碼已更新');
+});
+
+$('#resetAllBtn').addEventListener('click', async () => {
+  if (!confirm('真的要清除全部資料？這個動作不能還原')) return;
+  if (!confirm('再確認一次：所有任務、獎勵、橡實會全部歸零')) return;
+  const r = await call('resetAll', parentPw);
+  if (!r.ok) return toast(r.msg || '失敗');
+  parentPw = null;
+  await refreshState();
+  renderAcorns();
+  renderParentGate();
+  toast('已清除');
+});
+
+$('#logoutParentBtn').addEventListener('click', () => {
+  parentPw = null;
+  renderParentGate();
+});
+
+// ===== Boot =====
+async function refreshState() {
+  state = await call('getState');
+}
+
+(async function init() {
+  try {
+    await refreshState();
+    renderAcorns();
+    renderTasks();
+    document.getElementById('bootOverlay').remove();
+  } catch (e) {
+    document.getElementById('bootOverlay').innerHTML =
+      '<div class="boot-emoji">😵</div>' +
+      '<div class="boot-text">載入失敗：' + escapeHtml(e && e.message || e) + '</div>';
+  }
+})();
+</script>
+
+</body>
+</html>

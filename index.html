@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>松鼠橡實任務</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-emoji">🐿️</span>
+    <span class="brand-name">松鼠橡實</span>
+  </div>
+  <div class="acorn-counter" id="acornCounter">
+    <span class="acorn-emoji">🌰</span>
+    <span class="acorn-num" id="acornNum">0</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="tasks">📋 任務</button>
+  <button class="tab-btn" data-tab="bingo">🎯 賓果</button>
+  <button class="tab-btn" data-tab="shop">🎁 商店</button>
+  <button class="tab-btn" data-tab="stats">📊 統計</button>
+  <button class="tab-btn" data-tab="parent">🔒 家長</button>
+</nav>
+
+<main class="container">
+
+  <!-- TASKS -->
+  <section class="tab-panel active" id="tab-tasks">
+    <div class="panel-head">
+      <h2>今天的任務</h2>
+      <p class="panel-sub" id="todayLabel"></p>
+    </div>
+    <div id="taskList" class="card-grid"></div>
+    <div id="taskEmpty" class="empty-state hidden">
+      <div class="empty-emoji">🐿️</div>
+      <p>今天還沒有任務喔！</p>
+      <p class="hint">請家長到「🔒 家長」頁新增任務</p>
+    </div>
+  </section>
+
+  <!-- BINGO -->
+  <section class="tab-panel" id="tab-bingo">
+    <div class="panel-head">
+      <h2>賓果加碼</h2>
+      <p class="panel-sub">完成所有任務後可以玩一次！</p>
+    </div>
+    <div id="bingoLocked" class="empty-state">
+      <div class="empty-emoji">🔐</div>
+      <p>還沒解鎖</p>
+      <p class="hint" id="bingoHint">完成今天所有任務就能玩一次</p>
+    </div>
+    <div id="bingoArea" class="hidden">
+      <p class="bingo-instruction" id="bingoInstruction">挑一格翻開，看看會獲得幾顆橡實！</p>
+      <div class="bingo-grid" id="bingoGrid"></div>
+      <div id="bingoResult" class="bingo-result hidden"></div>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section class="tab-panel" id="tab-shop">
+    <div class="panel-head">
+      <h2>獎勵商店</h2>
+      <p class="panel-sub">用累積的橡實換獎勵</p>
+    </div>
+    <div id="shopList" class="card-grid"></div>
+    <div id="shopEmpty" class="empty-state hidden">
+      <div class="empty-emoji">📦</div>
+      <p>商店還是空的</p>
+      <p class="hint">請家長到「🔒 家長」頁新增獎勵</p>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="tab-panel" id="tab-stats">
+    <div class="panel-head">
+      <h2>我的紀錄</h2>
+    </div>
+    <div class="stats-summary">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">總共獲得🌰</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statTasks">0</div>
+        <div class="stat-label">完成任務次數</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statMonth">0</div>
+        <div class="stat-label">本月獲得🌰</div>
+      </div>
+    </div>
+    <h3 class="section-title">最近 7 天</h3>
+    <div class="bar-chart" id="weekChart"></div>
+    <h3 class="section-title">最近 4 週</h3>
+    <div class="bar-chart" id="monthChart"></div>
+  </section>
+
+  <!-- PARENT -->
+  <section class="tab-panel" id="tab-parent">
+    <div class="panel-head">
+      <h2>家長設定</h2>
+    </div>
+
+    <div id="parentLogin">
+      <div class="parent-gate">
+        <div class="empty-emoji">🔒</div>
+        <p id="parentGateLabel">請輸入家長密碼</p>
+        <input type="password" id="parentPwInput" placeholder="輸入密碼" autocomplete="off">
+        <button class="btn primary" id="parentPwBtn">進入</button>
+        <p class="hint" id="parentSetupHint"></p>
+      </div>
+    </div>
+
+    <div id="parentArea" class="hidden">
+
+      <div class="parent-section">
+        <h3>📋 任務管理</h3>
+        <div id="parentTaskList"></div>
+        <form id="addTaskForm" class="inline-form">
+          <input type="text" id="newTaskName" placeholder="任務名稱（例：寫功課）" required>
+          <input type="number" id="newTaskReward" placeholder="🌰" min="1" max="20" value="2" required>
+          <button class="btn primary" type="submit">新增</button>
+        </form>
+      </div>
+
+      <div class="parent-section">
+        <h3>🎁 獎勵管理</h3>
+        <div id="parentRewardList"></div>
+        <form id="addRewardForm" class="inline-form">
+          <input type="text" id="newRewardName" placeholder="獎勵名稱（例：吃冰淇淋）" required>
+          <input type="number" id="newRewardCost" placeholder="🌰" min="1" value="20" required>
+          <input type="number" id="newRewardStock" placeholder="次數" min="1" value="1" required>
+          <button class="btn primary" type="submit">新增</button>
+        </form>
+      </div>
+
+      <div class="parent-section">
+        <h3>⚙️ 其他</h3>
+        <div class="action-row">
+          <label>手動調整橡實：</label>
+          <input type="number" id="manualAcorn" value="0" style="width:80px">
+          <button class="btn" id="manualAcornBtn">套用</button>
+        </div>
+        <div class="action-row">
+          <button class="btn" id="changePwBtn">變更密碼</button>
+          <button class="btn danger" id="resetAllBtn">⚠️ 清除全部資料</button>
+          <button class="btn" id="logoutParentBtn">🔒 鎖回家長頁</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
